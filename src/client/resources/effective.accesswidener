@@ -1,5 +1,4 @@
-accessWidener	v1	named
-
+accessWidener v1 named
 accessible  class   net/minecraft/client/render/RenderLayer$MultiPhase
 accessible  class   net/minecraft/client/render/RenderLayer$MultiPhaseParameters
 accessible field net/minecraft/client/MinecraftClient paused Z
@@ -10,3 +9,67 @@ accessible field net/minecraft/block/entity/EnderChestBlockEntity stateManager L
 accessible field net/minecraft/client/sound/SoundManager soundSystem Lnet/minecraft/client/sound/SoundSystem;
 accessible field net/minecraft/client/sound/SoundSystem tickingSounds Ljava/util/List;
 accessible field net/minecraft/client/render/GameRenderer programs Ljava/util/Map;
+accessible method net/minecraft/client/render/entity/LivingEntityRenderer addFeature (Lnet/minecraft/client/render/entity/feature/FeatureRenderer;)Z
+accessible method net/minecraft/client/render/GameRenderer getFov (Lnet/minecraft/client/render/Camera;FZ)D
+accessible field net/minecraft/client/gl/ShaderProgram loadedUniforms Ljava/util/Map;
+accessible class com/mojang/blaze3d/platform/GlStateManager$BlendFuncState
+accessible class com/mojang/blaze3d/platform/GlStateManager$Texture2DState
+accessible field com/mojang/blaze3d/platform/GlStateManager BLEND Lcom/mojang/blaze3d/platform/GlStateManager$BlendFuncState;
+accessible field com/mojang/blaze3d/platform/GlStateManager TEXTURES [Lcom/mojang/blaze3d/platform/GlStateManager$Texture2DState;
+accessible method net/minecraft/client/gl/ShaderStage <init> (Lnet/minecraft/client/gl/ShaderStage$Type;ILjava/lang/String;)V
+accessible field net/minecraft/client/gl/JsonEffectShaderProgram activeProgramGlRef I
+accessible field net/minecraft/client/gl/ShaderProgram activeProgramGlRef I
+extendable method net/minecraft/client/gl/GlUniform set (F)V
+extendable method net/minecraft/client/gl/GlUniform set (FF)V
+extendable method net/minecraft/client/gl/GlUniform set (IF)V
+extendable method net/minecraft/client/gl/GlUniform set (FFF)V
+extendable method net/minecraft/client/gl/GlUniform set (Lorg/joml/Vector3f;)V
+extendable method net/minecraft/client/gl/GlUniform setAndFlip (FFFF)V
+extendable method net/minecraft/client/gl/GlUniform set (Lorg/joml/Vector4f;)V
+extendable method net/minecraft/client/gl/GlUniform setForDataType (FFFF)V
+extendable method net/minecraft/client/gl/GlUniform setForDataType (IIII)V
+extendable method net/minecraft/client/gl/GlUniform set (I)V
+extendable method net/minecraft/client/gl/GlUniform set (II)V
+extendable method net/minecraft/client/gl/GlUniform set (III)V
+extendable method net/minecraft/client/gl/GlUniform set (IIII)V
+extendable method net/minecraft/client/gl/GlUniform set ([F)V
+extendable method net/minecraft/client/gl/GlUniform set (FFFF)V
+extendable method net/minecraft/client/gl/GlUniform set (FFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform set (FFFFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform method_35653 (FFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform set (FFFFFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform set (FFFFFFFFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform method_35654 (FFFFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform method_35655 (FFFFFFFFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform set (FFFFFFFFFFFFFFFF)V
+extendable method net/minecraft/client/gl/GlUniform set (Lorg/joml/Matrix4f;)V
+extendable method net/minecraft/client/gl/GlUniform set (Lorg/joml/Matrix3f;)V
+accessible method net/minecraft/client/render/RenderLayer$MultiPhase getPhases ()Lnet/minecraft/client/render/RenderLayer$MultiPhaseParameters;
+accessible field net/minecraft/client/render/BufferRenderer currentVertexBuffer Lnet/minecraft/client/gl/VertexBuffer;
+accessible class net/minecraft/registry/RegistryLoader$Loader
+accessible method net/minecraft/registry/RegistryLoader createInfoGetter (Lnet/minecraft/registry/DynamicRegistryManager;Ljava/util/List;)Lnet/minecraft/registry/RegistryOps$RegistryInfoGetter;
+accessible method net/minecraft/client/render/RenderLayer of (Ljava/lang/String;Lnet/minecraft/client/render/VertexFormat;Lnet/minecraft/client/render/VertexFormat$DrawMode;IZZLnet/minecraft/client/render/RenderLayer$MultiPhaseParameters;)Lnet/minecraft/client/render/RenderLayer$MultiPhase;
+accessible class net/minecraft/client/render/RenderLayer$MultiPhase
+accessible class net/minecraft/client/render/RenderPhase$TextureBase
+accessible class net/minecraft/client/render/RenderPhase$Transparency
+accessible class net/minecraft/client/render/RenderPhase$DepthTest
+accessible class net/minecraft/client/render/RenderPhase$Cull
+accessible class net/minecraft/client/render/RenderPhase$Lightmap
+accessible class net/minecraft/client/render/RenderPhase$Overlay
+accessible class net/minecraft/client/render/RenderPhase$Layering
+accessible class net/minecraft/client/render/RenderPhase$Target
+accessible class net/minecraft/client/render/RenderPhase$ShaderProgram
+accessible class net/minecraft/client/render/RenderPhase$Texture
+accessible class net/minecraft/client/render/RenderPhase$Texturing
+accessible class net/minecraft/client/render/RenderPhase$WriteMaskState
+accessible class net/minecraft/client/render/RenderPhase$LineWidth
+accessible class net/minecraft/client/render/RenderPhase$ColorLogic
+accessible class net/minecraft/client/render/RenderPhase$OffsetTexturing
+accessible class net/minecraft/client/render/RenderPhase$Textures
+accessible class net/minecraft/client/render/RenderLayer$OutlineMode
+accessible class net/minecraft/client/render/RenderLayer$MultiPhaseParameters
+accessible field net/minecraft/client/render/VertexFormatElement ELEMENTS [Lnet/minecraft/client/render/VertexFormatElement;
+mutable field net/minecraft/client/render/VertexFormatElement ELEMENTS [Lnet/minecraft/client/render/VertexFormatElement;
+accessible class net/minecraft/client/render/model/SpriteAtlasManager$Atlas
+accessible field net/minecraft/client/render/model/ModelLoader ITEM_MODEL_GENERATOR Lnet/minecraft/client/render/model/json/ItemModelGenerator;
+accessible method net/minecraft/client/render/BuiltChunkStorage getRenderedChunk (Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/client/render/chunk/ChunkBuilder$BuiltChunk;

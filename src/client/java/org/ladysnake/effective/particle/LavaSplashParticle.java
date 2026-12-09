@@ -1,7 +1,5 @@
 package org.ladysnake.effective.particle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.Model;
@@ -200,7 +198,6 @@ public class LavaSplashParticle extends Particle {
 		}
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static class DefaultFactory implements ParticleFactory<SimpleParticleType> {
 		private final Identifier texture;
 

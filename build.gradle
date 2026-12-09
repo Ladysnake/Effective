@@ -1,6 +1,6 @@
 plugins {
-	id 'fabric-loom' version '1.9-SNAPSHOT'
-	id "io.github.ladysnake.chenille" version "0.15.0"
+	id 'org.relativitymc.neo-loom-remap' version '1.18.8'
+	id 'maven-publish'
 }
 
 version = project.mod_version;
@@ -10,28 +10,20 @@ base {
 	archivesName = project.archives_base_name
 }
 
-chenille {
-	configurePublishing {
-		withLadysnakeMaven()
-		withGithubRelease()
-		withModrinthRelease()
+sourceSets {
+	main {
+		java.srcDirs = ['src/client/java']
+		resources.srcDirs = ['src/client/resources']
 	}
 }
 
 loom {
 	accessWidenerPath = file("src/client/resources/effective.accesswidener")
-
-	splitEnvironmentSourceSets()
-
-	mods {
-		"effective" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
 }
 
 repositories {
+	mavenLocal()
+
 	// Modrinth
 	exclusiveContent {
 		forRepository {
@@ -48,48 +40,52 @@ repositories {
 	// Veil
 	maven { url "https://maven.blamejared.com/" }
 
-	// Mod Menu
-	maven { url "https://maven.terraformersmc.com/releases/" }
-
-	// CCA
 	maven {
 		name = 'Ladysnake Mods'
 		url = 'https://maven.ladysnake.org/releases'
+	}
+
+	maven { url "https://maven.neoforged.net/releases/" }
+	maven { url "https://maven.architectury.dev/" }
+
+	maven {
+		url "https://maven.caffeinemc.net/releases"
+		content {
+			includeGroup "net.caffeinemc"
+		}
 	}
 }
 
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	forgeUserdev "net.neoforged:neoforge:${project.neoforge_version}:userdev"
+	mappings loom.layered {
+		it.mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+		it.mappings "dev.architectury:yarn-mappings-patch-neoforge:1.21+build.4"
+	}
 
 	// Libraries
-	modIncludeImplementation "maven.modrinth:midnightlib:${project.midnightlib_version}"
-	modIncludeImplementation "maven.modrinth:satin-api:${project.satin_version}"
-	modIncludeImplementation("foundry.veil:veil-fabric-${project.minecraft_version}:${project.veil_version}") { transitive = true }
-	modIncludeImplementation "dev.onyxstudios.cardinal-components-api:cardinal-components-base:${project.cca_version}"
-	modIncludeImplementation "dev.onyxstudios.cardinal-components-api:cardinal-components-world:${project.cca_version}"
-	modIncludeImplementation "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${project.cca_version}"
-
-	// Runtime mods
-	modLocalImplementation "com.terraformersmc:modmenu:${mod_menu_version}"
+	modImplementation "maven.modrinth:midnightlib:${project.midnightlib_version}"
+	modImplementation "org.ladysnake:satin:${project.satin_version}"
+	modImplementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") { transitive = false }
+	compileOnly("io.github.ocelot:glsl-processor:${project.glslprocessor_version}") { transitive = false }
 
 	// iris and sodium
 	modImplementation("maven.modrinth:sodium:${project.sodium_version}")
 	modImplementation("maven.modrinth:iris:${project.iris_version}")
+	modCompileOnly("net.caffeinemc:sodium-neoforge-mod:${project.sodium_mod_version}") { transitive = false }
+
+	compileOnly "org.apiguardian:apiguardian-api:${project.apiguardian_version}"
 	runtimeOnly("org.anarres:jcpp:${project.jcpp_version}")
 	implementation("io.github.douira:glsl-transformer:${project.glslTransformer_version}")
 }
 
-processClientResources {
-	inputs.property "version", project.version
+processResources {
+	inputs.property "mod_version", project.mod_version
 
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand "mod_version": project.mod_version
 	}
 }
 
@@ -105,6 +101,7 @@ java {
 }
 
 jar {
+	exclude("effective.accesswidener")
 	from("LICENSE") {
 		rename { "${it}_${project.base.archivesName.get()}" }
 	}

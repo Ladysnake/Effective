@@ -1,9 +1,9 @@
 package org.ladysnake.effective.index;
 
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.ladysnake.effective.Effective;
 
 import java.util.LinkedList;
@@ -62,8 +62,8 @@ public interface EffectiveSounds {
 			blockSoundGroup.getFallSound());
 	}
 
-	static void initialize() {
-		SOUND_EVENTS.forEach(soundEvent -> Registry.register(Registries.SOUND_EVENT, soundEvent.getId(), soundEvent));
+	static void register(RegisterEvent event) {
+		SOUND_EVENTS.forEach(soundEvent -> event.register(RegistryKeys.SOUND_EVENT, soundEvent.getId(), () -> soundEvent));
 	}
 
 }

@@ -1,7 +1,5 @@
 package org.ladysnake.effective.particle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.model.Model;
@@ -179,7 +177,6 @@ public class SplashParticle extends Particle {
 		return EffectiveParticles.DROPLET;
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static class Factory implements ParticleFactory<SimpleParticleType> {
 		public Factory(SpriteProvider ignored) {
 		}

@@ -1,7 +1,5 @@
 package org.ladysnake.effective.cosmetics.particle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.render.Camera;
@@ -222,7 +220,6 @@ public class LegacyFireflyParticle extends SpriteBillboardParticle {
 		return randBlocks.entrySet().stream().max((entry1, entry2) -> entry1.getValue() > entry2.getValue() ? 1 : -1).get().getKey();
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static class DefaultFactory implements ParticleFactory<SimpleParticleType> {
 		private final SpriteProvider spriteProvider;
 

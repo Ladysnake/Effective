@@ -1,7 +1,5 @@
 package org.ladysnake.effective.particle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
@@ -53,7 +51,6 @@ public class RippleParticle extends SpriteBillboardParticle {
 		this.method_60373(vertexConsumer, camera, quaternionf, tickDelta);
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static class Factory implements ParticleFactory<SimpleParticleType> {
 		private final SpriteProvider spriteProvider;
 

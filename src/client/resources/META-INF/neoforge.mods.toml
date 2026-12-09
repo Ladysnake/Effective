@@ -1,0 +1,56 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "ARR"
+issueTrackerURL = "https://github.com/Ladysnake/Effective/issues"
+
+[[mods]]
+modId = "effective"
+version = "${mod_version}"
+displayName = "Effective"
+authors = "doctor4t, Pyrofab"
+description = '''
+Client-side mod designed to improve Minecraft's ambience through particles, visual effects and sounds
+'''
+displayURL = "https://doctor4t.ladysnake.org"
+logoFile = "assets/effective/effective.png"
+
+[[mixins]]
+config = "effective.mixins.json"
+
+[[mixins]]
+config = "effective_cosmetics.mixins.json"
+
+[[dependencies.effective]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.effective]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.effective]]
+modId = "midnightlib"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.effective]]
+modId = "satin"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.effective]]
+modId = "veil"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
