@@ -3,26 +3,32 @@ package org.ladysnake.effective;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.dynamicbuffer.DynamicBufferType;
 import foundry.veil.platform.VeilEventPlatform;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.entity.passive.GlowSquidEntity;
 import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.ladysnake.effective.gui.ParryScreen;
 import org.ladysnake.effective.index.EffectiveAmbientConditions;
 import org.ladysnake.effective.index.EffectiveLights;
@@ -45,7 +51,12 @@ import org.ladysnake.satin.api.managed.ManagedShaderEffect;
 import org.ladysnake.satin.api.managed.ShaderEffectManager;
 import org.ladysnake.satin.api.managed.uniform.Uniform1f;
 
-public class Effective implements ClientModInitializer {
+import eu.midnightdust.lib.config.MidnightConfig;
+
+import java.io.IOException;
+
+@Mod(value = Effective.MODID, dist = Dist.CLIENT)
+public class Effective {
 	public static final String MODID = "effective";
 
 	// rainbow shader for jeb glow squid
@@ -79,6 +90,10 @@ public class Effective implements ClientModInitializer {
 		return world.getSkyAngle(world.getTimeOfDay()) >= 0.25965086 && world.getSkyAngle(world.getTimeOfDay()) <= 0.7403491;
 	}
 
+	public static Identifier id(String string) {
+		return Identifier.of(MODID, string);
+	}
+
 //	public static void wheresTheHamiltonProductMojangski(Quaternion one, Quaternion two) {
 //		float f = one.x;
 //		float g = one.y;
@@ -91,12 +106,20 @@ public class Effective implements ClientModInitializer {
 //		one.set(id * j + f * m + g * l - h * k, id * k - f * l + g * m + h * j, id * l + f * k - g * j + h * m, id * m - f * j - g * k - h * l);
 //	}
 
-	public static Identifier id(String string) {
-		return Identifier.of(MODID, string);
+	public Effective(IEventBus modBus, ModContainer modContainer) {
+		modContainer.registerExtensionPoint(IConfigScreenFactory.class,
+			(container, parent) -> MidnightConfig.getScreen(parent, MODID));
+		modBus.addListener(this::onClientSetup);
+		modBus.addListener(this::registerContent);
+		modBus.addListener(this::registerParticleProviders);
+		modBus.addListener(this::registerModelLayers);
+		modBus.addListener(this::registerShaders);
+		// events
+		NeoForge.EVENT_BUS.addListener(this::onEndClientTick);
+		NeoForge.EVENT_BUS.addListener(this::onLoggingOut);
 	}
 
-	@Override
-	public void onInitializeClient() {
+	private void onClientSetup(FMLClientSetupEvent event) {
 		EffectiveAmbientConditions.initialize();
 
 		// Enable Veil albedo buffer
@@ -107,45 +130,8 @@ public class Effective implements ClientModInitializer {
 		// Load config
 		EffectiveConfig.init(MODID, EffectiveConfig.class);
 
-		// Register splash model layers
-		EntityModelLayerRegistry.registerModelLayer(SplashModel.MODEL_LAYER, SplashModel::getTexturedModelData);
-		EntityModelLayerRegistry.registerModelLayer(SplashBottomModel.MODEL_LAYER, SplashBottomModel::getTexturedModelData);
-		EntityModelLayerRegistry.registerModelLayer(SplashRimModel.MODEL_LAYER, SplashRimModel::getTexturedModelData);
-		EntityModelLayerRegistry.registerModelLayer(SplashBottomRimModel.MODEL_LAYER, SplashBottomRimModel::getTexturedModelData);
-
 		// Initialize particles and systems
-		EffectiveParticles.initialize();
 		EffectiveLights.initialize();
-		EffectiveSounds.initialize();
-
-		// Particles
-		EYES = Registry.register(Registries.PARTICLE_TYPE, Effective.id("eyes"), FabricParticleTypes.simple(true));
-		ParticleFactoryRegistry.getInstance().register(EYES, EyesParticle.Factory::new);
-		WILL_O_WISP = Registry.register(Registries.PARTICLE_TYPE, Effective.id("will_o_wisp"), FabricParticleTypes.simple(true));
-		ParticleFactoryRegistry.getInstance().register(WILL_O_WISP, fabricSpriteProvider -> new WillOWispParticle.Factory(fabricSpriteProvider, Effective.id("textures/entity/will_o_wisp.png"), 0.1f, 0.75f, 1.0f, 0.0f, 0.1f, 1.0f));
-
-		// lodestone particles
-//		ALLAY_TWINKLE = Registry.register(Registries.PARTICLE_TYPE, Effective.id("allay_twinkle"), new AllayTwinkleParticleType());
-//		ParticleFactoryRegistry.getInstance().register(ALLAY_TWINKLE, AllayTwinkleParticleType.Factory::new);
-//		ParticleFactoryRegistry.getInstance().register(PIXEL, LodestoneWorldParticleType.Factory::new);
-//		PIXEL = Registry.register(Registries.PARTICLE_TYPE, Effective.id("pixel"), PIXEL);
-//		ParticleFactoryRegistry.getInstance().register(WISP, LodestoneWorldParticleType.Factory::new);
-//		WISP = Registry.register(Registries.PARTICLE_TYPE, Effective.id("wisp"), WISP);
-//		ParticleFactoryRegistry.getInstance().register(FLAME, FlameParticleType.Factory::new);
-//		FLAME = Registry.register(Registries.PARTICLE_TYPE, Effective.id("flame"), FLAME);
-//		ParticleFactoryRegistry.getInstance().register(DRAGON_BREATH, FlameParticleType.Factory::new);
-//		DRAGON_BREATH = Registry.register(Registries.PARTICLE_TYPE, Effective.id("dragon_breath"), DRAGON_BREATH);
-//		ParticleFactoryRegistry.getInstance().register(FIREFLY, FireflyParticleType.Factory::new);
-//		FIREFLY = Registry.register(Registries.PARTICLE_TYPE, Effective.id("firefly"), FIREFLY);
-
-		// events
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			WaterfallCloudGenerators.tick();
-		});
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			WaterfallCloudGenerators.generators.clear();
-			WaterfallCloudGenerators.particlesToSpawn.clear();
-		});
 
 		// hypnotizing glow squids
 		ShaderEffectRenderCallback.EVENT.register(tickDelta -> {
@@ -224,33 +210,90 @@ public class Effective implements ClientModInitializer {
 			}
 		});
 
-		// register soft particle shader
-		CoreShaderRegistrationCallback.EVENT.register(registrationContext -> {
-			registrationContext.register(Effective.id("soft_particle"), VertexFormats.POSITION_TEXTURE_COLOR_LIGHT, SoftParticleRenderType::loadShader);
-		});
-
 		// jeb rainbow glow squids
-		ClientTickEvents.END_CLIENT_TICK.register(client -> ticksJeb++);
 		EntitiesPreRenderCallback.EVENT.register((camera, frustum, tickDelta) -> uniformSTimeJeb.set((ticksJeb + tickDelta) * 0.05f));
-
-		// tick freeze frames for feedbacking
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (freezeFrames > 0) {
-				freezeFrames--;
-
-				boolean bl = client.isIntegratedServerRunning() && !client.getServer().isRemote();
-				if (bl) {
-					client.setScreen(new ParryScreen());
-				}
-			} else if (freezeFrames == 0) {
-				client.setScreen(null);
-				freezeFrames = -1;
-			}
-		});
 
 		// Inject into the Vanilla particle shader to lower the transparency discard threshold
 		VeilEventPlatform.INSTANCE.onVeilAddShaderProcessors((provider, registry) -> {
 			registry.addPreprocessor(new EffectiveTransparencyFixPreProcessor(), false);
 		});
+	}
+
+	private void registerContent(RegisterEvent event) {
+		EffectiveParticles.register(event);
+		EffectiveSounds.register(event);
+
+		if (!event.getRegistryKey().equals(RegistryKeys.PARTICLE_TYPE)) {
+			return;
+		}
+
+		// Particles
+		EYES = new SimpleParticleType(true);
+		event.register(RegistryKeys.PARTICLE_TYPE, Effective.id("eyes"), () -> EYES);
+		WILL_O_WISP = new SimpleParticleType(true);
+		event.register(RegistryKeys.PARTICLE_TYPE, Effective.id("will_o_wisp"), () -> WILL_O_WISP);
+
+		// lodestone particles
+//		ALLAY_TWINKLE = Registry.register(Registries.PARTICLE_TYPE, Effective.id("allay_twinkle"), new AllayTwinkleParticleType());
+//		ParticleFactoryRegistry.getInstance().register(ALLAY_TWINKLE, AllayTwinkleParticleType.Factory::new);
+//		ParticleFactoryRegistry.getInstance().register(PIXEL, LodestoneWorldParticleType.Factory::new);
+//		PIXEL = Registry.register(Registries.PARTICLE_TYPE, Effective.id("pixel"), PIXEL);
+//		ParticleFactoryRegistry.getInstance().register(WISP, LodestoneWorldParticleType.Factory::new);
+//		WISP = Registry.register(Registries.PARTICLE_TYPE, Effective.id("wisp"), WISP);
+//		ParticleFactoryRegistry.getInstance().register(FLAME, FlameParticleType.Factory::new);
+//		FLAME = Registry.register(Registries.PARTICLE_TYPE, Effective.id("flame"), FLAME);
+//		ParticleFactoryRegistry.getInstance().register(DRAGON_BREATH, FlameParticleType.Factory::new);
+//		DRAGON_BREATH = Registry.register(Registries.PARTICLE_TYPE, Effective.id("dragon_breath"), DRAGON_BREATH);
+//		ParticleFactoryRegistry.getInstance().register(FIREFLY, FireflyParticleType.Factory::new);
+//		FIREFLY = Registry.register(Registries.PARTICLE_TYPE, Effective.id("firefly"), FIREFLY);
+	}
+
+	private void registerParticleProviders(RegisterParticleProvidersEvent event) {
+		EffectiveParticles.registerFactories(event);
+
+		event.registerSpriteSet(EYES, EyesParticle.Factory::new);
+		event.registerSpriteSet(WILL_O_WISP, spriteSet -> new WillOWispParticle.Factory(spriteSet, Effective.id("textures/entity/will_o_wisp.png"), 0.1f, 0.75f, 1.0f, 0.0f, 0.1f, 1.0f));
+	}
+
+	private void registerModelLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+		// Register splash model layers
+		event.registerLayerDefinition(SplashModel.MODEL_LAYER, SplashModel::getTexturedModelData);
+		event.registerLayerDefinition(SplashBottomModel.MODEL_LAYER, SplashBottomModel::getTexturedModelData);
+		event.registerLayerDefinition(SplashRimModel.MODEL_LAYER, SplashRimModel::getTexturedModelData);
+		event.registerLayerDefinition(SplashBottomRimModel.MODEL_LAYER, SplashBottomRimModel::getTexturedModelData);
+	}
+
+	private void registerShaders(RegisterShadersEvent event) {
+		// register soft particle shader
+		try {
+			event.registerShader(new ShaderProgram(event.getResourceProvider(), Effective.id("soft_particle").toString(), VertexFormats.POSITION_TEXTURE_COLOR_LIGHT), SoftParticleRenderType::loadShader);
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	private void onEndClientTick(ClientTickEvent.Post event) {
+		MinecraftClient client = MinecraftClient.getInstance();
+
+		WaterfallCloudGenerators.tick();
+		ticksJeb++;
+
+		// tick freeze frames for feedbacking
+		if (freezeFrames > 0) {
+			freezeFrames--;
+
+			boolean bl = client.isIntegratedServerRunning() && !client.getServer().isRemote();
+			if (bl) {
+				client.setScreen(new ParryScreen());
+			}
+		} else if (freezeFrames == 0) {
+			client.setScreen(null);
+			freezeFrames = -1;
+		}
+	}
+
+	private void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+		WaterfallCloudGenerators.generators.clear();
+		WaterfallCloudGenerators.particlesToSpawn.clear();
 	}
 }

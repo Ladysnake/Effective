@@ -1,7 +1,5 @@
 package org.ladysnake.effective.particle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.world.ClientWorld;
@@ -59,7 +57,6 @@ public class CascadeParticle extends SpriteBillboardParticle {
 		this.setSpriteForAge(this.spriteProvider);
 	}
 
-	@Environment(EnvType.CLIENT)
 	public static class Factory implements ParticleFactory<SimpleParticleType> {
 		private final SpriteProvider spriteProvider;
 

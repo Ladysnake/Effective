@@ -5,7 +5,6 @@ import foundry.veil.api.client.render.light.Light;
 import foundry.veil.api.client.render.light.PointLight;
 import foundry.veil.platform.VeilEventPlatform;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.entity.Entity;
@@ -13,6 +12,8 @@ import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.entity.passive.GlowSquidEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.ladysnake.effective.EffectiveConfig;
 import org.ladysnake.effective.utils.EffectiveUtils;
 
@@ -48,9 +49,9 @@ public class EffectiveLights {
 			}
 		});
 
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
 			ENTITY_LIGHTS.forEach((integer, pointLight) -> VeilRenderSystem.renderer().getLightRenderer().removeLight(pointLight));
-			client.execute(ENTITY_LIGHTS::clear);
+			MinecraftClient.getInstance().execute(ENTITY_LIGHTS::clear);
 		});
 	}
 

@@ -1,6 +1,6 @@
 package org.ladysnake.effective.utils;
 
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.neoforged.neoforge.common.Tags;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
@@ -77,7 +77,7 @@ public class EffectiveUtils {
 	}
 
 	public static boolean isInOverworld(World world, BlockPos pos) {
-		return world.getBiome(pos).isIn(ConventionalBiomeTags.IS_OVERWORLD);
+		return world.getBiome(pos).isIn(Tags.Biomes.IS_OVERWORLD);
 	}
 
 	// method to check if the player has a stone material type block above them, more reliable to detect caves compared to isSkyVisible
