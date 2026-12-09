@@ -69,6 +69,7 @@ dependencies {
 	modImplementation "maven.modrinth:midnightlib:${project.midnightlib_version}"
 	modImplementation "org.ladysnake:satin:${project.satin_version}"
 	modImplementation("foundry.veil:veil-neoforge-${project.minecraft_version}:${project.veil_version}") { transitive = false }
+	compileOnly("io.github.ocelot:glsl-processor:${project.glslprocessor_version}") { transitive = false }
 
 	// iris and sodium
 	modImplementation("maven.modrinth:sodium:${project.sodium_version}")
